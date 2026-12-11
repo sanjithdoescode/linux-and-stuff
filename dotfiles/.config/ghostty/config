@@ -49,3 +49,6 @@ quick-terminal-autohide = false
 
 command = /usr/bin/zsh
 
+window-decoration = false
+
+theme = Ayu
