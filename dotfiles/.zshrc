@@ -1,6 +1,7 @@
 # -------------------------------------------------------------
 # 0. Omarchy & Environment Setup
 # -------------------------------------------------------------
+export SHELL="/usr/bin/zsh"
 . "$HOME/.local/bin/env" 2>/dev/null || true
 
 # Ensure 256-color terminal support (crucial for SSH/Mosh & autosuggestions)
@@ -21,6 +22,7 @@ fi
 # Environment tools (Mise, Zoxide)
 command -v mise &>/dev/null && eval "$(mise activate zsh)"
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh --cmd cd)"
+alias ls="ls -al"
 
 # -------------------------------------------------------------
 # 1. History Configuration (Crucial for zsh-autosuggestions)
@@ -93,26 +95,28 @@ bindkey '\es' _toggle-sudo-widget
 # -------------------------------------------------------------
 # 4. Prompt Configuration
 # -------------------------------------------------------------
-# Option A: Minimalist Prompt (Native Zsh)
-autoload -Uz vcs_info
-setopt prompt_subst
-precmd() { vcs_info }
-
-# Format Git branch info if inside a repository
-zstyle ':vcs_info:git:*' formats 'on %F{magenta}%b%f '
-
-# Clean prompt: current directory (blue), git status (magenta), clean arrow (yellow)
-PROMPT='%F{blue}%~%f ${vcs_info_msg_0_}%F{yellow}❯%f '
-
-# Option B: Starship Prompt (Uncomment below if you prefer Omarchy's Starship prompt)
-# command -v starship &>/dev/null && eval "$(starship init zsh)"
+if command -v starship &>/dev/null; then
+    eval "$(starship init zsh)"
+else
+    # Minimalist Prompt (Native Zsh Fallback)
+    autoload -Uz vcs_info
+    setopt prompt_subst
+    precmd() { vcs_info }
+    zstyle ':vcs_info:git:*' formats 'on %F{magenta}%b%f '
+    PROMPT='%F{blue}%~%f ${vcs_info_msg_0_}%F{yellow}❯%f '
+fi
 
 # -------------------------------------------------------------
 # 5. Source Plugins (System Pacman or Local Git)
 # -------------------------------------------------------------
-# FZF Integration & Interactive Previews
-[ -f /usr/share/fzf/key-bindings.zsh ] && source /usr/share/fzf/key-bindings.zsh
-[ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
+# FZF Integration & Interactive Previews (Arch & Debian/Ubuntu paths)
+if [ -f /usr/share/fzf/key-bindings.zsh ]; then
+    source /usr/share/fzf/key-bindings.zsh
+    [ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
+elif [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
+    source /usr/share/doc/fzf/examples/key-bindings.zsh
+    [ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+fi
 
 if command -v fzf &>/dev/null; then
     export FZF_DEFAULT_OPTS="--height 50% --layout=reverse --border --inline-info"
@@ -1105,3 +1109,22 @@ panel-health() {
     printf '  Workspace switches: %s (session total)\n' "$switches"
     printf '  Burn-in risk      : %s\n\n' "$risk"
 }
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/aavin/.local/bin:$PATH"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="$HOME/development/flutter/bin:$PATH"
+export ANDROID_HOME="$HOME/development/android-sdk"
+alias c="clear"
+alias show_alias="cat ~/.zshrc | grep alias"
+alias open_zsh="micro ~/.zshrc"
+alias restart_zsh="source ~/.zshrc"
+alias fullclean="sudo apt update && sudo apt clean && sudo apt autoclean && sudo apt remove && sudo apt autoremove && sudo apt purge && sudo apt autopurge && sudo apt update"
+alias upgrade="sudo apt update && sudo apt full-upgrade"
+alias updates="sudo apt update && sudo apt list --upgradable"
+alias hisloc="history -1000 | grep"
+alias la="ls -al"
